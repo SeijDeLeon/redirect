@@ -13,6 +13,15 @@ function App() {
   const [redirectFailed, setRedirectFailed] = useState<boolean>(false)
   const [attemptedHttps, setAttemptedHttps] = useState<boolean>(false)
 
+  const revisePathFromLoginToAuthCallback = (url: string): string => {
+    //If the URL ends with 'login' we need to manually change it to 'browse'
+    //This is to support a yet to be fixed issue with Tiled ui's redirect system
+    if (url.endsWith('login')) {
+      return url.replace(/login$/, 'auth-callback')
+    }
+    return url
+  }
+
   useEffect(() => {
     // Parse URL parameters
     const urlSearchParams = new URLSearchParams(window.location.search)
@@ -38,10 +47,12 @@ function App() {
         if (!hadProtocol) {
           urlToValidate = 'https://' + stateParam
         }
+        //modify path if a client on the tiled ui initiated the login
+        const revisedUrl = revisePathFromLoginToAuthCallback(urlToValidate)
         
         // Check if state parameter is a valid URL
-        new URL(urlToValidate)
-        setRedirectUrl(urlToValidate)
+        new URL(revisedUrl)
+        setRedirectUrl(revisedUrl)
         setIsRedirecting(true)
       } catch {
         // Not a valid URL
